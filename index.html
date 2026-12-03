@@ -551,9 +551,6 @@ html[data-theme=dark] .pvp{background:#fff}
 #jd[hidden],#jd i[hidden]{display:none}
 #jd .ic{width:22px;height:22px}
 #jd i{position:absolute;top:-6px;right:-4px;background:var(--ac);color:var(--on);border-radius:999px;font-size:11px;font-style:normal;font-weight:600;min-width:20px;height:20px;line-height:20px;padding:0 5px;text-align:center}
-#off{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translate(-50%,-180%);z-index:120;background:#2b2b31;color:#fff;border-radius:999px;padding:8px 18px;font-size:13px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.25);transition:transform .3s cubic-bezier(.2,.8,.2,1);pointer-events:none;white-space:nowrap}
-#off.in{transform:translate(-50%,0)}#off.ok{background:#1fa24a}
-@media(prefers-reduced-motion:reduce){#off{transition:none}}
 .tab .bd.dot{top:4px;left:calc(50% + 8px);min-width:0;width:11px;height:11px;padding:0;border-radius:50%;border:2px solid var(--card);box-sizing:content-box;color:transparent;font-size:0}
 .cr .bd{min-width:22px;height:22px;line-height:22px;padding:0 6px;box-sizing:border-box;text-align:center;font-size:12px;color:var(--on)}
 /* Dark Mode: restliche helle Flächen */
@@ -574,6 +571,14 @@ html[data-theme=dark] #sres .card:hover{background:var(--surf2)}
 html[data-theme=dark] .opi{background:#17301f}
 html[data-theme=dark] .okc{background:#17301f}
 html[data-theme=dark] .pill{box-shadow:none}
+/* Verbindungs-Hinweis */
+:root{--nh:0px}
+html.netbad{--nh:calc(env(safe-area-inset-top,0px) + 40px)}
+body{padding-top:var(--nh);transition:padding-top .35s cubic-bezier(.2,.8,.2,1)}
+.ph.sticky,.chead,.ncs,.l2bar{top:var(--nh);transition:top .35s cubic-bezier(.2,.8,.2,1)}
+#net{position:fixed;left:0;right:0;top:0;z-index:130;box-sizing:border-box;height:calc(env(safe-area-inset-top,0px) + 40px);padding:env(safe-area-inset-top,0px) 12px 0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;font-weight:600;color:#fff;background:#d9822b;transform:translateY(-110%);transition:transform .35s cubic-bezier(.2,.8,.2,1),background-color .3s;pointer-events:none}
+#net.in{transform:none}#net.off{background:#c0392b}#net.ok{background:#1fa24a}
+@media(prefers-reduced-motion:reduce){#net,body,.ph.sticky,.chead,.ncs,.l2bar{transition:none}}
 </style>
 <script>
 (function(){try{var t=JSON.parse(localStorage.getItem("sdui_theme")||"{}");window.__th=t}catch(e){window.__th={}}})();
@@ -1897,7 +1902,8 @@ async function openChat(id,canPost=true,name="Chat",ch=null){
   }catch(e){fail(e);}
 }
 function drawChat(scroll){
-  const keep=document.querySelector("#mi")?.value||"";
+  const oldMi=document.querySelector("#mi"),keep=oldMi?.value||"",hadFocus=!!oldMi&&document.activeElement===oldMi;
+  let selS=oldMi?oldMi.selectionStart:null,selE=oldMi?oldMi.selectionEnd:null;
   const m=CH.msgs.slice().sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
   let last="",un=false,h="",prev=null;
   const unSet=new Set(CH.seenAt==null&&CH.unread>0?m.filter(x=>x.user?.id!==me.id&&!isDel(x)).slice(-CH.unread):[]);
@@ -1911,8 +1917,11 @@ function drawChat(scroll){
   });
   V(`<div class="chead"><button class="ib" id="bk">${ic("left")}</button><div class="av">${ini(CH.name)}</div><div class="ct" id="ci"><b>${esc(CH.name)}</b><div class="mu">Hier klicken für Chat Info</div></div><button class="ib cld" id="cld" aria-label="Cloud">${ic("cloud")}</button></div>
   ${CH.done?"":'<div id="older" style="min-height:2px"></div>'}<div id="ms">${h}</div>
-  ${CH.canPost?`<div id="fchip"></div><div class="cin"><button class="ib pl" id="plus">${ic("plus")}</button><input type="file" id="fi" hidden><input id="mi" placeholder="Neue Nachricht"><button class="ib pl" id="sd">${ic("send")}</button></div>`:`<div class="card mu">${ic("lock")} Einweg-Chat: Hier können nur Admins schreiben.</div>`}`);
-  if(keep&&$("#mi"))$("#mi").value=keep;
+  ${CH.canPost?`<div id="fchip"></div><div class="cin"><button class="ib pl" id="plus">${ic("plus")}</button><input type="file" id="fi" hidden><input id="mi" placeholder="Neue Nachricht" autocomplete="off" enterkeyhint="enter"><button class="ib pl" id="sd">${ic("send")}</button></div>`:`<div class="card mu">${ic("lock")} Einweg-Chat: Hier können nur Admins schreiben.</div>`}`);
+  if($("#mi")){
+    const mi=$("#mi");if(keep)mi.value=keep;
+    if(hadFocus){try{mi.focus({preventScroll:true});if(selS!=null)mi.setSelectionRange(selS,selE);}catch(_){}}
+  }
   $("#bk").onclick=()=>{const nt=Math.max(0,...CH.msgs.map(x=>new Date(x.created_at).getTime()||0));markSeen(String(CH.id),nt,UNR[String(CH.id)]);chats();setTimeout(updateBadge,300);};
   $("#cld").onclick=async()=>{
     const bt=$("#cld");bt.disabled=true;
@@ -1971,7 +1980,7 @@ function drawChat(scroll){
         CH.file=null;CH.reply=null;CH.page=1;CH.msgs=await api_.msgs(CH.id,1);drawChat(true);
       }catch(e){alert("Senden fehlgeschlagen: "+e.message);}
     };
-    $("#sd").onclick=send;$("#mi").onkeydown=e=>e.key==="Enter"&&send();
+    $("#sd").onclick=send;$("#mi").onkeydown=e=>{if(e.key==="Enter")e.preventDefault();};
   }
   if(scroll)window.scrollTo(0,document.body.scrollHeight);
 }
@@ -2287,16 +2296,48 @@ setInterval(async()=>{
     else{c.newCnt=(c.newCnt||0)+add.filter(x=>x.user?.id!==me.id).length;jdUpd();}
   }catch(_){}finally{c.polling=false;}
 },15000);
-/* Offline-Hinweis */
-const offEl=document.createElement("div");offEl.id="off";offEl.setAttribute("role","status");document.body.appendChild(offEl);
-let offT;
-function netState(){
-  clearTimeout(offT);
-  if(!navigator.onLine){offEl.className="in";offEl.textContent="Keine Verbindung";}
-  else if(offEl.classList.contains("in")&&!offEl.classList.contains("ok")){offEl.className="in ok";offEl.textContent="Wieder verbunden";offT=setTimeout(()=>{offEl.className="";},2200);}
+/* Verbindungs-Hinweis: offline / langsam / wieder online */
+const netEl=document.createElement("div");netEl.id="net";netEl.setAttribute("role","status");netEl.setAttribute("aria-live","polite");document.body.appendChild(netEl);
+const NET={bad:false,pend:new Set(),t:null,iv:null,SLOW:8000};
+const netHttp=/^https?:$/.test(location.protocol);
+function netShow(kind){
+  clearTimeout(NET.t);
+  if(!kind){netEl.className="";document.documentElement.classList.remove("netbad");return;}
+  netEl.className="in "+kind;
+  netEl.textContent=kind==="off"?"Du bist offline – Inhalte werden eventuell nicht geladen":kind==="slow"?"Langsame Verbindung – Laden dauert länger als gewöhnlich":"Wieder online";
+  document.documentElement.classList.add("netbad");
 }
-addEventListener("offline",netState);addEventListener("online",netState);
-if(!navigator.onLine)netState();
+function netBad(){
+  NET.bad=true;netShow(navigator.onLine===false?"off":"slow");
+  if(!NET.iv&&netHttp)NET.iv=setInterval(netProbe,4000);
+}
+function netGood(){
+  if(!NET.bad)return;
+  if(navigator.onLine===false)return;
+  const now=Date.now();for(const t of NET.pend)if(now-t>NET.SLOW)return;
+  NET.bad=false;clearInterval(NET.iv);NET.iv=null;
+  netShow("ok");NET.t=setTimeout(()=>netShow(null),2500);
+}
+const _fetch=window.fetch.bind(window);
+async function netProbe(){
+  if(!netHttp){navigator.onLine===false?netBad():netGood();return;}
+  const c=new AbortController(),t0=Date.now(),to=setTimeout(()=>c.abort(),6000);
+  try{
+    await _fetch(location.pathname+"?_="+t0,{method:"HEAD",cache:"no-store",signal:c.signal});
+    clearTimeout(to);
+    if(Date.now()-t0<3000)netGood();else netBad();
+  }catch(_){clearTimeout(to);netBad();}
+}
+window.fetch=function(...a){
+  const t0=Date.now();NET.pend.add(t0);
+  const wd=setTimeout(()=>{if(NET.pend.has(t0))netBad();},NET.SLOW);
+  const fin=()=>{clearTimeout(wd);NET.pend.delete(t0);};
+  return _fetch(...a).then(r=>{fin();if(NET.bad&&Date.now()-t0<NET.SLOW/2)netGood();return r;},
+    e=>{fin();if(!(e&&e.name==="AbortError")){if(navigator.onLine===false)netBad();else netProbe();}throw e;});
+};
+addEventListener("offline",netBad);
+addEventListener("online",netProbe);
+if(navigator.onLine===false)netBad();
 
 /* PROFILE */
 async function profile(){
