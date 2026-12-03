@@ -150,14 +150,14 @@ h2{font-size:22px}
 .dsep{text-align:center;margin:14px 0 8px}.dsep span{background:#e8e8ec;border-radius:8px;padding:3px 10px;font-size:12px;color:var(--mu)}
 .dsep.un span{background:#fdeede;color:#b45f06}
 .del{display:table;border:1px solid #d9d9df;border-radius:12px;padding:8px 12px;color:var(--mu);font-size:13px;background:#fff;margin-bottom:6px}.del.me{margin-left:auto}
-.cin{display:flex;gap:8px;align-items:center}.cin input:not([hidden]){flex:1;margin:0;border-radius:999px}
+.cin{display:flex;gap:8px;align-items:center}.cin :is(input,textarea):not([hidden]){flex:1;margin:0;border-radius:999px}
 .fchip{display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:2px 4px 2px 12px;margin-bottom:6px;font-size:13px}.fchip span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body.inchat #tabbar{display:none}body.inchat .cin{bottom:0;padding-bottom:calc(8px + env(safe-area-inset-bottom))}body.inchat main{padding-bottom:0;display:flex;flex-direction:column;min-height:100dvh}
 body.inchat #ms{flex:1}
 .chead,.cin{background:#f6f6f8}
 .cin{gap:10px;padding:8px 0}
-.cin input:not([hidden]){background:#fff;border:0;box-shadow:0 1px 8px rgba(20,20,40,.08);padding:12px 18px;min-width:0}
-.cin input:not([hidden]):focus{outline:2px solid var(--ac);background:#fff}
+.cin :is(input,textarea):not([hidden]){background:#fff;border:0;box-shadow:0 1px 8px rgba(20,20,40,.08);padding:12px 18px;min-width:0}
+.cin :is(input,textarea):not([hidden]):focus{outline:2px solid var(--ac);background:#fff}
 .cin .ib.pl{width:44px;height:44px}
 .msg.cont{margin-top:-3px}
 .opn{display:flex;align-items:flex-start;gap:14px;margin:18px 0 12px}
@@ -359,9 +359,9 @@ body.inchat::before{display:none}
   -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 70%);
   mask-image:linear-gradient(to bottom,transparent 0,#000 70%);
 }
-.cin input:not([hidden]){background:rgba(255,255,255,.85)}
+.cin :is(input,textarea):not([hidden]){background:rgba(255,255,255,.85)}
 .cin .ib.pl{height:var(--bar-h);width:var(--bar-h)}
-.cin input:not([hidden]){height:var(--bar-h);padding-top:0;padding-bottom:0}
+.cin :is(input,textarea):not([hidden]){height:var(--bar-h);padding-top:0;padding-bottom:0}
 
 /* ── Mobile Tabbar: solide Pill, Blur-Fade reicht bis ganz unten (über die Browserleiste) ── */
 @media(max-width:700px){
@@ -524,14 +524,14 @@ input.cpick{width:42px;height:42px;padding:0;margin:0;border-radius:50%;border:0
 .prev .row{margin-top:8px}
 html[data-theme=dark]{color-scheme:dark;--bg:#121216;--card:#1c1c22;--tx:#ececf1;--mu:#9d9da8;--bd:#2d2d35;--surf:#1c1c22;--surf2:#26262e;--page:#121216;--fade:rgba(18,18,22,.78);--pill:#1c1c22;--t1:#3a1c29;--t2:#34202b;--t3:#2c1f26;--tb:#4a2a39}
 html[data-theme=dark] body{background:var(--page)}
-html[data-theme=dark] :is(.gw,.crow,.fchip,.del,.menu,.dmenu,.cp,#bnr,.mbox,.pvn,.sh-box,.ls,.pill,.msg,.cin input:not([hidden]),input:focus){background:var(--surf);color:var(--tx)}
+html[data-theme=dark] :is(.gw,.crow,.fchip,.del,.menu,.dmenu,.cp,#bnr,.mbox,.pvn,.sh-box,.ls,.pill,.msg,.cin :is(input,textarea):not([hidden]),input:focus){background:var(--surf);color:var(--tx)}
 html[data-theme=dark] .msg.me{background:var(--t1)}
 html[data-theme=dark] :is(input,.mb select,.sbox,.av,.chip,.dbtn button,.cph button,.mh .ib,.les,.dsep span,.ph.sticky.hide>.row){background:var(--surf2);color:var(--tx)}
 html[data-theme=dark] :is(.chead,.cin){background:var(--page)}
 html[data-theme=dark] .ph.sticky.hide>.row,html[data-theme=dark] .ph.sticky.hide>h2{background:var(--surf)}
 html[data-theme=dark] .ph.sticky.hide>.row:first-child{background:transparent}
 html[data-theme=dark] #tabbar::after,html[data-theme=dark] .mdots{background:var(--pill);color:var(--tx)}
-html[data-theme=dark] .cin input:not([hidden]){background:rgba(28,28,34,.9)}
+html[data-theme=dark] .cin :is(input,textarea):not([hidden]){background:rgba(28,28,34,.9)}
 html[data-theme=dark] .ls.SUBSTITUTION{background:#2b2418}
 html[data-theme=dark] .dic{background:color-mix(in srgb,var(--cc) 22%,#1c1c22)}
 html[data-theme=dark] .blk{background:color-mix(in srgb,var(--c) 24%,#1c1c22)}
@@ -579,6 +579,11 @@ body{padding-top:var(--nh);transition:padding-top .35s cubic-bezier(.2,.8,.2,1)}
 #net{position:fixed;left:0;right:0;top:0;z-index:130;box-sizing:border-box;height:calc(env(safe-area-inset-top,0px) + 40px);padding:env(safe-area-inset-top,0px) 12px 0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;font-weight:600;color:#fff;background:#d9822b;transform:translateY(-110%);transition:transform .35s cubic-bezier(.2,.8,.2,1),background-color .3s;pointer-events:none}
 #net.in{transform:none}#net.off{background:#c0392b}#net.ok{background:#1fa24a}
 @media(prefers-reduced-motion:reduce){#net,body,.ph.sticky,.chead,.ncs,.l2bar{transition:none}}
+/* mehrzeiliges Chat-Eingabefeld */
+.cin{align-items:flex-end}
+.cin textarea{display:block;width:100%;flex:1;margin:0;resize:none;padding:13px 18px!important;height:auto;font:inherit;font-size:16px;line-height:22px;color:var(--tx);border-radius:24px;min-height:var(--bar-h,48px);max-height:132px;padding:13px 18px;box-sizing:border-box;overflow-y:auto;background:#fff;border:0;-webkit-appearance:none;appearance:none}
+.cin textarea:focus{outline:2px solid var(--ac);background:#fff}
+html[data-theme=dark] .cin textarea{background:rgba(28,28,34,.9);color:var(--tx)}
 </style>
 <script>
 (function(){try{var t=JSON.parse(localStorage.getItem("sdui_theme")||"{}");window.__th=t}catch(e){window.__th={}}})();
@@ -1917,9 +1922,9 @@ function drawChat(scroll){
   });
   V(`<div class="chead"><button class="ib" id="bk">${ic("left")}</button><div class="av">${ini(CH.name)}</div><div class="ct" id="ci"><b>${esc(CH.name)}</b><div class="mu">Hier klicken für Chat Info</div></div><button class="ib cld" id="cld" aria-label="Cloud">${ic("cloud")}</button></div>
   ${CH.done?"":'<div id="older" style="min-height:2px"></div>'}<div id="ms">${h}</div>
-  ${CH.canPost?`<div id="fchip"></div><div class="cin"><button class="ib pl" id="plus">${ic("plus")}</button><input type="file" id="fi" hidden><input id="mi" placeholder="Neue Nachricht" autocomplete="off" enterkeyhint="enter"><button class="ib pl" id="sd">${ic("send")}</button></div>`:`<div class="card mu">${ic("lock")} Einweg-Chat: Hier können nur Admins schreiben.</div>`}`);
+  ${CH.canPost?`<div id="fchip"></div><div class="cin"><button class="ib pl" id="plus">${ic("plus")}</button><input type="file" id="fi" hidden><textarea id="mi" rows="1" placeholder="Neue Nachricht" autocomplete="off" enterkeyhint="enter"></textarea><button class="ib pl" id="sd">${ic("send")}</button></div>`:`<div class="card mu">${ic("lock")} Einweg-Chat: Hier können nur Admins schreiben.</div>`}`);
   if($("#mi")){
-    const mi=$("#mi");if(keep)mi.value=keep;
+    const mi=$("#mi");if(keep)mi.value=keep;mi.style.height="auto";mi.style.height=Math.min(mi.scrollHeight,132)+"px";
     if(hadFocus){try{mi.focus({preventScroll:true});if(selS!=null)mi.setSelectionRange(selS,selE);}catch(_){}}
   }
   $("#bk").onclick=()=>{const nt=Math.max(0,...CH.msgs.map(x=>new Date(x.created_at).getTime()||0));markSeen(String(CH.id),nt,UNR[String(CH.id)]);chats();setTimeout(updateBadge,300);};
@@ -1980,7 +1985,8 @@ function drawChat(scroll){
         CH.file=null;CH.reply=null;CH.page=1;CH.msgs=await api_.msgs(CH.id,1);drawChat(true);
       }catch(e){alert("Senden fehlgeschlagen: "+e.message);}
     };
-    $("#sd").onclick=send;$("#mi").onkeydown=e=>{if(e.key==="Enter")e.preventDefault();};
+    $("#sd").onclick=send;const mi=$("#mi"),fit=()=>{mi.style.height="auto";mi.style.height=Math.min(mi.scrollHeight,132)+"px";};
+    mi.oninput=fit;fit();
   }
   if(scroll)window.scrollTo(0,document.body.scrollHeight);
 }
